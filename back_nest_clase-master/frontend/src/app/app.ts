@@ -1,21 +1,22 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterOutlet } from '@angular/router';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
+import { authErrorMessage } from './auth/auth-error';
 import { CategoryRecord, UserRecord } from './models';
 
 type Section = 'overview' | 'users' | 'categories';
 
 @Component({
-  selector: 'app-root',
+  selector: 'app-dashboard',
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './app.html',
-  styleUrl: './app.css',
+  templateUrl: './dashboard.html',
 })
-export class App implements OnInit {
+export class Dashboard implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
   private readonly api = inject(ApiService);
   readonly auth = inject(AuthService);
 
@@ -25,22 +26,9 @@ export class App implements OnInit {
   readonly categories = signal<CategoryRecord[]>([]);
   readonly modalOpen = signal(false);
   readonly editingId = signal<number | null>(null);
-  readonly authMode = signal<'login' | 'register'>('login');
   readonly busy = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
-
-  readonly loginForm = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-  });
-
-  readonly registerForm = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.maxLength(100)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
-    age: [18, [Validators.required, Validators.min(0), Validators.max(150)]],
-    password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(72)]],
-  });
 
   readonly userForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -60,41 +48,6 @@ export class App implements OnInit {
     }
   }
 
-  login() {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-    this.busy.set(true);
-    this.error.set('');
-    this.auth.login(this.loginForm.getRawValue()).subscribe({
-      next: () => {
-        this.busy.set(false);
-        this.section.set('overview');
-        this.refreshData();
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
-  register() {
-    if (this.registerForm.invalid) {
-      this.registerForm.markAllAsTouched();
-      return;
-    }
-    this.busy.set(true);
-    this.error.set('');
-    const { name, email, password, age } = this.registerForm.getRawValue();
-    this.auth.register({ name, email, password, age: Number(age) }).subscribe({
-      next: () => {
-        this.busy.set(false);
-        this.section.set('overview');
-        this.refreshData();
-      },
-      error: (error: unknown) => this.fail(error),
-    });
-  }
-
   logout() {
     this.auth.logout();
     this.users.set([]);
@@ -102,6 +55,7 @@ export class App implements OnInit {
     this.section.set('overview');
     this.error.set('');
     this.notice.set('');
+    void this.router.navigateByUrl('/auth/login');
   }
 
   navigate(section: Section) {
@@ -272,13 +226,13 @@ export class App implements OnInit {
   }
 
   private messageFor(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      if (error.status === 0) {
-        return 'No se pudo conectar con el backend. Verifica que NestJS esté activo en el puerto 3000.';
-      }
-      const message = error.error?.message;
-      return Array.isArray(message) ? message.join(' ') : message || 'Ocurrió un error inesperado.';
-    }
-    return 'Ocurrió un error inesperado.';
+    return authErrorMessage(error);
   }
 }
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+})
+export class App {}

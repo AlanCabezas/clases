@@ -1,1 +1,68 @@
-<p>register works!</p>
+<main class="auth-screen">
+  <section class="auth-aside">
+    <div class="brand brand-light">
+      <span class="brand-mark">N</span>
+      <span>nexo<span class="brand-dot">.</span></span>
+    </div>
+    <div class="aside-copy">
+      <span class="eyebrow">GESTIÓN SIMPLE, TODO EN UN SOLO LUGAR</span>
+      <h1>Una forma más clara de administrar tu negocio.</h1>
+      <p>Organiza usuarios y categorías desde un panel práctico y conectado a tus datos.</p>
+    </div>
+    <div class="aside-footer">Tu espacio de trabajo, listo para empezar.</div>
+  </section>
+
+  <section class="auth-content">
+    <div class="auth-card">
+      <div class="brand brand-mobile">
+        <span class="brand-mark">N</span>
+        <span>nexo<span class="brand-dot">.</span></span>
+      </div>
+      <span class="eyebrow">EMPIEZA GRATIS</span>
+      <h2>Crea tu cuenta</h2>
+      <p class="muted">Regístrate para acceder al panel de administración.</p>
+      <form [formGroup]="registerForm" (ngSubmit)="register()" class="form-stack">
+        <div class="field">
+          <label for="register-name">Nombre</label>
+          <input id="register-name" type="text" formControlName="name" placeholder="Tu nombre" autocomplete="name" />
+          @if (registerForm.controls.name.invalid && registerForm.controls.name.touched) {
+            <small class="field-error">El nombre es obligatorio (máximo 100 caracteres).</small>
+          }
+        </div>
+        <div class="field">
+          <label for="register-email">Correo electrónico</label>
+          <input id="register-email" type="email" formControlName="email" placeholder="tu@correo.com" autocomplete="email" />
+          @if (registerForm.controls.email.invalid && registerForm.controls.email.touched) {
+            <small class="field-error">Escribe un correo válido.</small>
+          }
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="register-age">Edad</label>
+            <input id="register-age" type="number" formControlName="age" min="0" max="150" />
+            @if (registerForm.controls.age.invalid && registerForm.controls.age.touched) {
+              <small class="field-error">La edad debe estar entre 0 y 150.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="register-password">Contraseña</label>
+            <input id="register-password" type="password" formControlName="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+            @if (registerForm.controls.password.invalid && registerForm.controls.password.touched) {
+              <small class="field-error">Usa entre 6 y 72 caracteres.</small>
+            }
+          </div>
+        </div>
+        @if (error()) {
+          <div class="alert error-alert">{{ error() }}</div>
+        }
+        <button class="button button-primary button-wide" type="submit" [disabled]="busy() || registerForm.invalid">
+          {{ busy() ? 'Creando cuenta…' : 'Crear cuenta' }}
+        </button>
+      </form>
+      <p class="auth-switch">
+        ¿Ya tienes una cuenta? <a routerLink="/auth/login">Iniciar sesión</a>
+      </p>
+    </div>
+    <span class="auth-legal">Al continuar, tus datos se guardarán de forma segura.</span>
+  </section>
+</main>

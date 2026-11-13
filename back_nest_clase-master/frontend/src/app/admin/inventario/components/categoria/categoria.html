@@ -1,1 +1,102 @@
-<p>categoria works!</p>
+<section class="panel">
+  <div class="panel-heading">
+    <h1>Categoría</h1>
+    <button class="primary-button" type="button" (click)="showCreateForm.set(!showCreateForm())">
+      {{ showCreateForm() ? 'Cancelar' : 'Nueva Categoría' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+
+  <p-table
+    [value]="categories()"
+    [loading]="loading()"
+    [tableStyle]="{ 'min-width': '36rem' }"
+    aria-label="Categorías de inventario"
+  >
+    <ng-template #header>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">NOMBRE</th>
+        <th scope="col">DETALLE</th>
+        <th scope="col">ACCIÓN</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-category>
+      <tr>
+        <td>{{ category.id }}</td>
+        <td>{{ category.nombre }}</td>
+        <td>{{ category.detalle_string }}</td>
+        <td></td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="4">No hay categorías registradas.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <ul class="category-list">
+    @for (category of categories(); track category.id) {
+      <li>{{ category.nombre }} - {{ category.detalle_string }}</li>
+    }
+  </ul>
+
+  <table class="basic-table" aria-label="Listado básico de categorías">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>NOMBRE</th>
+        <th>DETALLE</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (category of categories(); track category.id) {
+        <tr>
+          <td>{{ category.id }}</td>
+          <td>{{ category.nombre }}</td>
+          <td>{{ category.detalle_string }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <p-dialog
+    header="Categoría"
+    [visible]="showCreateForm()"
+    (visibleChange)="setDialogVisible($event)"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '50vw' }"
+    [breakpoints]="{ '960px': '75vw', '640px': '95vw' }"
+    styleClass="p-fluid category-dialog"
+  >
+    <form class="create-form" [formGroup]="categoryForm" (ngSubmit)="createCategory()">
+      <label for="category-name">Nombre</label>
+      <input id="category-name" pInputText type="text" formControlName="nombre" />
+      @if (categoryForm.controls.nombre.touched && categoryForm.controls.nombre.invalid) {
+        <small class="field-error">El campo nombre es obligatorio.</small>
+      }
+
+      <label for="category-detail">Detalle</label>
+      <input id="category-detail" pInputText type="text" formControlName="detalle_string" />
+      @if (categoryForm.controls.detalle_string.touched && categoryForm.controls.detalle_string.invalid) {
+        <small class="field-error">El campo detalle es obligatorio.</small>
+      }
+
+      <footer class="dialog-actions">
+        <button class="text-button" type="button" (click)="setDialogVisible(false)" [disabled]="saving()">
+          <i class="pi pi-times" aria-hidden="true"></i> Cancelar
+        </button>
+        <button class="text-button" type="submit" [disabled]="saving() || categoryForm.invalid">
+          <i class="pi pi-check" aria-hidden="true"></i>
+          {{ saving() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </footer>
+    </form>
+  </p-dialog>
+</section>

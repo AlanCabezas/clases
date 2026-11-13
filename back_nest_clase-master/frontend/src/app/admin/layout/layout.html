@@ -1,0 +1,62 @@
+<div class="admin-layout">
+  <header class="topbar">
+    <a class="brand" routerLink="/admin/categoria" aria-label="Sakai, inicio">
+      <span class="brand-mark">S</span>
+      <span>SAKAI</span>
+    </a>
+    <span class="topbar-divider"></span>
+    <button class="menu-toggle" type="button" aria-label="Alternar menú" (click)="toggleSidebar()">
+      <i class="pi pi-bars" aria-hidden="true"></i>
+    </button>
+    <nav class="topbar-actions" aria-label="Acciones de usuario">
+      <span class="topbar-action" title="Calendario"><i class="pi pi-calendar" aria-hidden="true"></i></span>
+      <a class="topbar-action" routerLink="/admin/perfil" aria-label="Perfil">
+        <i class="pi pi-user" aria-hidden="true"></i>
+      </a>
+      <button class="topbar-action" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="logout()">
+        <i class="pi pi-power-off" aria-hidden="true"></i>
+      </button>
+    </nav>
+  </header>
+
+  <aside class="sidebar" [class.sidebar-hidden]="!sidebarVisible()" aria-label="Navegación principal">
+    <section class="nav-group">
+      <h2>Administración</h2>
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <i class="nav-icon pi pi-home" aria-hidden="true"></i> Admin
+      </a>
+      <a routerLink="/admin/perfil" routerLinkActive="active">
+        <i class="nav-icon pi pi-user" aria-hidden="true"></i> Perfil
+      </a>
+    </section>
+
+    <section class="nav-group">
+      <h2>Inventario</h2>
+      <a routerLink="/admin/categoria" routerLinkActive="active">
+        <i class="nav-icon pi pi-th-large" aria-hidden="true"></i> Categoría
+      </a>
+      <a routerLink="/admin/producto" routerLinkActive="active">
+        <i class="nav-icon pi pi-check-square" aria-hidden="true"></i> Producto
+      </a>
+    </section>
+
+    <section class="nav-group">
+      <h2>Pedidos</h2>
+      <a routerLink="/admin/lista-pedidos" class="nav-item muted"><i class="nav-icon pi pi-eye" aria-hidden="true"></i> Lista pedidos</a>
+      <a routerLink="/admin/nuevo-pedido" class="nav-item muted"><i class="nav-icon pi pi-eye" aria-hidden="true"></i> Nuevo pedido</a>
+      <a routerLink="/admin/clientes" class="nav-item muted"><i class="nav-icon pi pi-users" aria-hidden="true"></i> Clientes</a>
+    </section>
+
+    <section class="nav-group">
+      <h2>Roles y usuario</h2>
+      <a routerLink="/dashboard" routerLinkActive="active">
+        <i class="nav-icon pi pi-users" aria-hidden="true"></i> Usuarios
+      </a>
+      <span class="nav-item muted"><i class="nav-icon pi pi-desktop" aria-hidden="true"></i> Roles</span>
+    </section>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

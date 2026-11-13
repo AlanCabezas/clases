@@ -1,0 +1,10 @@
+/* You can add global styles to this file, and also import other style files */
+
+$gutter: 1rem;
+@import "assets/layout/styles/layout/layout.css";
+
+/* PrimeNg */
+@import "../node_modules/primeng/resources/primeng.main.css";
+@import "../node_modules/primeflex/primerflex.css";
+@import "../node_modules//primeicons.css";
+

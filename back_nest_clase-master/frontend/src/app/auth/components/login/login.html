@@ -1,1 +1,35 @@
-<p>login works!</p>
+<main class="login-page">
+  <section class="login-card">
+    <a class="brand" routerLink="/auth/login" aria-label="Sakai, inicio">
+      <span class="brand-mark">S</span>
+      <span>SAKAI</span>
+    </a>
+    <p class="eyebrow">PANEL DE ADMINISTRACIÓN</p>
+    <h1>Bienvenido</h1>
+    <p class="intro">Inicia sesión para continuar a tu espacio de trabajo.</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <label for="login-email">Correo electrónico</label>
+      <input id="login-email" type="email" formControlName="email" placeholder="tu@correo.com" autocomplete="email" />
+      @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+        <small>Ingresa un correo electrónico válido.</small>
+      }
+
+      <label for="login-password">Contraseña</label>
+      <input id="login-password" type="password" formControlName="password" placeholder="Tu contraseña" autocomplete="current-password" />
+      @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+        <small>La contraseña debe tener entre 6 y 72 caracteres.</small>
+      }
+
+      @if (error()) {
+        <p class="error-message" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="busy() || loginForm.invalid">
+        {{ busy() ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+
+    <p class="register-link">¿No tienes cuenta? <a routerLink="/auth/register">Regístrate</a></p>
+  </section>
+</main>

@@ -5,11 +5,20 @@ import { Categoria } from './entities/categoria.entity';
 
 describe('CategoriaService', () => {
   let service: CategoriaService;
+  let categoriaRepository: {
+    create: jest.Mock;
+    save: jest.Mock;
+  };
 
   beforeEach(async () => {
+    categoriaRepository = {
+      create: jest.fn(),
+      save: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        { provide: getRepositoryToken(Categoria), useValue: {} },
+        { provide: getRepositoryToken(Categoria), useValue: categoriaRepository },
         CategoriaService,
       ],
     }).compile();
@@ -19,5 +28,16 @@ describe('CategoriaService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  it('creates and persists a category', async () => {
+    const dto = { nombre: 'Juguetes', detalle_string: 'Lego' };
+    const entity = { id: 1, ...dto };
+    categoriaRepository.create.mockReturnValue(entity);
+    categoriaRepository.save.mockResolvedValue(entity);
+
+    await expect(service.create(dto)).resolves.toEqual(entity);
+    expect(categoriaRepository.create).toHaveBeenCalledWith(dto);
+    expect(categoriaRepository.save).toHaveBeenCalledWith(entity);
   });
 });

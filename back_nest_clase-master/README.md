@@ -31,19 +31,34 @@ El backend NestJS utiliza PostgreSQL y expone la API en `http://localhost:3000`.
 La aplicación Angular está en `frontend/` y se conecta a ese API; no se conecta
 directamente a PostgreSQL.
 
-1. Configura las variables `HOST`, `PORT_BD`, `USERNAME`, `PASSWORD`,
-   `DATABASE` y `SECRET_JWT` en `.env.development`.
+1. Copia la plantilla y edita `.env.development` con los datos de tu PostgreSQL.
+   No compartas ni subas ese archivo:
+
+   ```powershell
+   Copy-Item env.development.example .env.development -Force
+   notepad .env.development
+   ```
+
+   Genera un valor para `SECRET_JWT` con:
+
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+   Pega el resultado en `.env.development`. La base de datos configurada debe
+   existir en PostgreSQL antes de aplicar las migraciones.
+
 2. Aplica las migraciones a la base de datos:
 
    ```bash
    npm run migration:run
    ```
 
-3. Inicia el backend:
+3. Inicia el backend en modo desarrollo:
 
    ```bash
    npm install
-   npm run start
+   npm run start:dev
    ```
 
 4. En otra terminal, inicia Angular:
@@ -54,12 +69,29 @@ directamente a PostgreSQL.
    npm start
    ```
 
-   Abre `http://localhost:4200`. Angular reenvía `/auth`, `/users` y
-   `/categoria` a `http://localhost:3000` mediante su proxy de desarrollo.
+   Abre `http://localhost:4200/auth/login`. Si el puerto 4200 ya está ocupado,
+   inicia Angular con `npm start -- --port 4300` y abre
+   `http://localhost:4300/auth/login`. En desarrollo, Angular envía las
+   peticiones al API en `http://localhost:3000`; NestJS permite ambos puertos
+   locales mediante CORS.
 
 El registro solicita nombre, correo, edad y contraseña. Las contraseñas se
 almacenan con hash y las operaciones de usuarios y categorías requieren iniciar
 sesión.
+
+### Cómo se refleja la Clase 13
+
+- Login y registro usan `ReactiveFormsModule` con validaciones antes de enviar.
+- En Angular 20, `provideHttpClient()` en `frontend/src/app/app.config.ts`
+  habilita las peticiones HTTP para toda la aplicación; no hace falta importar
+  `HttpClientModule` por separado en `AuthModule`.
+- `AuthService` centraliza las peticiones a NestJS (`POST /auth/login` y
+  `POST /auth/register`) y se comparte mediante `providedIn: 'root'`.
+- JSONPlaceholder es solo una prueba intermedia de las diapositivas. El flujo
+  final de este proyecto se conecta directamente a NestJS.
+- La vista del login muestra el estado válido del formulario, pero oculta la
+  contraseña en la previsualización. El token de autenticación tampoco se
+  imprime en consola.
 
 ## Project setup
 

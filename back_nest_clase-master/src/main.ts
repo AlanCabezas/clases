@@ -10,7 +10,12 @@ async function bootstrap() {
   app.enableCors({
     origin: frontendOrigin
       ? [frontendOrigin]
-      : ['http://localhost:4200', 'http://127.0.0.1:4200'],
+      : [
+          'http://localhost:4200',
+          'http://127.0.0.1:4200',
+          'http://localhost:4300',
+          'http://127.0.0.1:4300',
+        ],
   });
 
   // Class Validator

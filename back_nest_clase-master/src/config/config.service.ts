@@ -16,6 +16,13 @@ export class ConfigService {
     }
 
     this.envConfig = parse(fs.readFileSync(envFilePath));
+    const requiredKeys = ['HOST', 'PORT_BD', 'USERNAME', 'PASSWORD', 'DATABASE', 'SECRET_JWT'];
+    const missingKeys = requiredKeys.filter((key) => !this.envConfig[key]?.trim());
+    if (missingKeys.length > 0) {
+      throw new Error(
+        `Faltan variables requeridas en ${envFilePath}: ${missingKeys.join(', ')}`,
+      );
+    }
   }
 
   get(key: string): string {
