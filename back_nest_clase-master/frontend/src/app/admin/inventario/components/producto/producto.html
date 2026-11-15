@@ -1,10 +1,130 @@
-<section class="panel">
-  <h2>Productos</h2>
-  <p>Administración de productos del inventario.</p>
+<section class="panel product-panel">
+  <div class="product-toolbar">
+    <button class="primary-button new-product-button" type="button" (click)="openNew()">
+      <i class="pi pi-plus" aria-hidden="true"></i> Nuevo
+    </button>
+    <button class="export-button" type="button" (click)="exportCSV(productsTable)">
+      <i class="pi pi-upload" aria-hidden="true"></i> Exportar
+    </button>
+  </div>
 
-  <p class="notice" role="status">
-    La API actual todavía no tiene un recurso de productos. Esta pantalla queda conectada a la ruta
-    de administración; las operaciones de consulta y edición se podrán agregar cuando exista ese
-    recurso en el backend.
+  <p-table
+    #productsTable
+    [value]="products()"
+    [columns]="exportColumns"
+    [globalFilterFields]="['id', 'nombre', 'categoria', 'precio', 'stock']"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 20, 30]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos"
+    responsiveLayout="scroll"
+    aria-label="Administrar productos"
+  >
+    <ng-template #caption>
+      <div class="product-table-caption">
+        <h2>Administrar Productos</h2>
+        <label class="product-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            #search
+            pInputText
+            type="text"
+            placeholder="Buscar..."
+            aria-label="Buscar productos"
+            (input)="productsTable.filterGlobal(search.value, 'contains')"
+          />
+        </label>
+      </div>
+    </ng-template>
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="id" scope="col">Id <p-sortIcon field="id" /></th>
+        <th pSortableColumn="nombre" scope="col">Nombre <p-sortIcon field="nombre" /></th>
+        <th scope="col">Imagen</th>
+        <th pSortableColumn="precio" scope="col">Precio <p-sortIcon field="precio" /></th>
+        <th pSortableColumn="categoria" scope="col">
+          Categoría <p-sortIcon field="categoria" />
+        </th>
+        <th pSortableColumn="stock" scope="col">Stock <p-sortIcon field="stock" /></th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-product>
+      <tr>
+        <td>{{ product.id }}</td>
+        <td>{{ product.nombre }}</td>
+        <td>
+          <img class="product-image" [src]="product.imagen" [alt]="product.nombre" />
+        </td>
+        <td>{{ product.precio | currency: 'USD' }}</td>
+        <td>{{ product.categoria }}</td>
+        <td>{{ product.stock }}</td>
+        <td class="product-actions">
+          <button
+            class="icon-button edit-button"
+            type="button"
+            [attr.aria-label]="'Editar ' + product.nombre"
+            title="Editar producto"
+            (click)="editProduct(product)"
+          >
+            <i class="pi pi-pencil" aria-hidden="true"></i>
+          </button>
+          <button
+            class="icon-button delete-button"
+            type="button"
+            [attr.aria-label]="'Eliminar ' + product.nombre"
+            title="Eliminar producto"
+            (click)="deleteProduct(product)"
+          >
+            <i class="pi pi-trash" aria-hidden="true"></i>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="7">No hay productos para mostrar.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p class="product-demo-notice">
+    Datos de ejemplo para la lección. Los cambios se mantienen solo mientras esta página está
+    abierta; todavía no hay un recurso de productos en el backend.
   </p>
 </section>
+
+<p-dialog
+  [header]="editingId() === null ? 'Nuevo producto' : 'Editar producto'"
+  [visible]="showForm()"
+  (visibleChange)="showForm.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(32rem, 95vw)' }"
+>
+  <form class="product-form" [formGroup]="productForm" (ngSubmit)="saveProduct()">
+    <label for="product-name">Nombre</label>
+    <input id="product-name" pInputText formControlName="nombre" />
+
+    <label for="product-image">URL de imagen</label>
+    <input id="product-image" pInputText formControlName="imagen" />
+
+    <label for="product-price">Precio</label>
+    <input id="product-price" pInputText type="number" min="0" step="0.01" formControlName="precio" />
+
+    <label for="product-category">Categoría</label>
+    <input id="product-category" pInputText formControlName="categoria" />
+
+    <label for="product-stock">Stock</label>
+    <input id="product-stock" pInputText type="number" min="0" formControlName="stock" />
+
+    <footer class="product-form-actions">
+      <button class="text-button" type="button" (click)="closeForm()">Cancelar</button>
+      <button class="primary-button" type="submit" [disabled]="productForm.invalid">
+        {{ editingId() === null ? 'Guardar' : 'Guardar cambios' }}
+      </button>
+    </footer>
+  </form>
+</p-dialog>

@@ -1,7 +1,7 @@
 <section class="panel">
   <div class="panel-heading">
     <h1>Categoría</h1>
-    <button class="primary-button" type="button" (click)="showCreateForm.set(!showCreateForm())">
+    <button class="primary-button" type="button" (click)="openNewCategory()">
       {{ showCreateForm() ? 'Cancelar' : 'Nueva Categoría' }}
     </button>
   </div>
@@ -29,7 +29,28 @@
         <td>{{ category.id }}</td>
         <td>{{ category.nombre }}</td>
         <td>{{ category.detalle_string }}</td>
-        <td></td>
+        <td class="actions-cell">
+          <button
+            class="icon-button edit-button"
+            type="button"
+            title="Editar categoría"
+            aria-label="Editar categoría {{ category.nombre }}"
+            [disabled]="saving()"
+            (click)="editCategory(category)"
+          >
+            <i class="pi pi-pencil" aria-hidden="true"></i>
+          </button>
+          <button
+            class="icon-button delete-button"
+            type="button"
+            title="Eliminar categoría"
+            aria-label="Eliminar categoría {{ category.nombre }}"
+            [disabled]="saving()"
+            (click)="deleteCategory(category)"
+          >
+            <i class="pi pi-trash" aria-hidden="true"></i>
+          </button>
+        </td>
       </tr>
     </ng-template>
     <ng-template #emptymessage>
@@ -65,7 +86,7 @@
   </table>
 
   <p-dialog
-    header="Categoría"
+    [header]="editingId() === null ? 'Categoría' : 'Editar categoría'"
     [visible]="showCreateForm()"
     (visibleChange)="setDialogVisible($event)"
     [modal]="true"
@@ -75,7 +96,7 @@
     [breakpoints]="{ '960px': '75vw', '640px': '95vw' }"
     styleClass="p-fluid category-dialog"
   >
-    <form class="create-form" [formGroup]="categoryForm" (ngSubmit)="createCategory()">
+    <form class="create-form" [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
       <label for="category-name">Nombre</label>
       <input id="category-name" pInputText type="text" formControlName="nombre" />
       @if (categoryForm.controls.nombre.touched && categoryForm.controls.nombre.invalid) {
@@ -94,7 +115,7 @@
         </button>
         <button class="text-button" type="submit" [disabled]="saving() || categoryForm.invalid">
           <i class="pi pi-check" aria-hidden="true"></i>
-          {{ saving() ? 'Guardando...' : 'Guardar' }}
+          {{ saving() ? 'Guardando...' : editingId() === null ? 'Guardar' : 'Guardar cambios' }}
         </button>
       </footer>
     </form>

@@ -18,6 +18,7 @@ export class Categoria implements OnInit {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly showCreateForm = signal(false);
+  readonly editingId = signal<number | null>(null);
   readonly error = signal('');
   readonly categoryForm = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
@@ -44,7 +45,24 @@ export class Categoria implements OnInit {
     });
   }
 
-  createCategory() {
+  openNewCategory() {
+    this.editingId.set(null);
+    this.categoryForm.reset({ nombre: '', detalle_string: '' });
+    this.error.set('');
+    this.showCreateForm.set(true);
+  }
+
+  editCategory(category: CategoryRecord) {
+    this.editingId.set(category.id);
+    this.categoryForm.reset({
+      nombre: category.nombre,
+      detalle_string: category.detalle_string,
+    });
+    this.error.set('');
+    this.showCreateForm.set(true);
+  }
+
+  saveCategory() {
     if (this.categoryForm.invalid) {
       this.categoryForm.markAllAsTouched();
       return;
@@ -52,11 +70,37 @@ export class Categoria implements OnInit {
 
     this.saving.set(true);
     this.error.set('');
-    this.api.createCategory(this.categoryForm.getRawValue()).subscribe({
+    const id = this.editingId();
+    const request =
+      id === null
+        ? this.api.createCategory(this.categoryForm.getRawValue())
+        : this.api.updateCategory(id, this.categoryForm.getRawValue());
+
+    request.subscribe({
       next: () => {
         this.saving.set(false);
         this.showCreateForm.set(false);
+        this.editingId.set(null);
         this.categoryForm.reset({ nombre: '', detalle_string: '' });
+        this.loadCategories();
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        this.error.set(authErrorMessage(error));
+      },
+    });
+  }
+
+  deleteCategory(category: CategoryRecord) {
+    if (!window.confirm(`¿Eliminar la categoría "${category.nombre}"?`)) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.error.set('');
+    this.api.deleteCategory(category.id).subscribe({
+      next: () => {
+        this.saving.set(false);
         this.loadCategories();
       },
       error: (error: unknown) => {
@@ -69,6 +113,7 @@ export class Categoria implements OnInit {
   setDialogVisible(visible: boolean) {
     this.showCreateForm.set(visible);
     if (!visible && !this.saving()) {
+      this.editingId.set(null);
       this.categoryForm.reset({ nombre: '', detalle_string: '' });
     }
   }

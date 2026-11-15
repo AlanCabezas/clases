@@ -23,6 +23,15 @@ export interface CategoryPayload {
   detalle_string: string;
 }
 
+export interface ProductRecord {
+  id: number;
+  nombre: string;
+  imagen: string;
+  precio: number;
+  categoria: string;
+  stock: number;
+}
+
 export interface AuthUser {
   id: number;
   name: string | null;

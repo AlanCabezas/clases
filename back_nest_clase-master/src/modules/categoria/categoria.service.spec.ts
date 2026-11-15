@@ -7,12 +7,16 @@ describe('CategoriaService', () => {
   let service: CategoriaService;
   let categoriaRepository: {
     create: jest.Mock;
+    findOneBy: jest.Mock;
+    remove: jest.Mock;
     save: jest.Mock;
   };
 
   beforeEach(async () => {
     categoriaRepository = {
       create: jest.fn(),
+      findOneBy: jest.fn(),
+      remove: jest.fn(),
       save: jest.fn(),
     };
 
@@ -39,5 +43,29 @@ describe('CategoriaService', () => {
     await expect(service.create(dto)).resolves.toEqual(entity);
     expect(categoriaRepository.create).toHaveBeenCalledWith(dto);
     expect(categoriaRepository.save).toHaveBeenCalledWith(entity);
+  });
+
+  it('updates and persists an existing category', async () => {
+    const category = { id: 1, nombre: 'Ropa', detalle_string: 'Ropa dama' };
+    const update = { nombre: 'Ropa infantil' };
+    categoriaRepository.findOneBy.mockResolvedValue(category);
+    categoriaRepository.save.mockImplementation(async (value) => value);
+
+    await expect(service.update(1, update)).resolves.toEqual({
+      ...category,
+      ...update,
+    });
+    expect(categoriaRepository.findOneBy).toHaveBeenCalledWith({ id: 1 });
+    expect(categoriaRepository.save).toHaveBeenCalledWith(category);
+  });
+
+  it('deletes an existing category', async () => {
+    const category = { id: 1, nombre: 'Ropa', detalle_string: 'Ropa dama' };
+    categoriaRepository.findOneBy.mockResolvedValue(category);
+    categoriaRepository.remove.mockResolvedValue(category);
+
+    await expect(service.remove(1)).resolves.toEqual({ id: 1, deleted: true });
+    expect(categoriaRepository.findOneBy).toHaveBeenCalledWith({ id: 1 });
+    expect(categoriaRepository.remove).toHaveBeenCalledWith(category);
   });
 });

@@ -88,6 +88,38 @@
   cursor: wait;
 }
 
+.actions-cell {
+  white-space: nowrap;
+}
+
+.icon-button {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  margin-right: 6px;
+  place-items: center;
+  border: 1px solid #e5eaf1;
+  border-radius: 5px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.edit-button:hover:not(:disabled) {
+  border-color: #c7d2fe;
+  color: #4f46e5;
+}
+
+.delete-button:hover:not(:disabled) {
+  border-color: #fecaca;
+  color: #b42318;
+}
+
+.icon-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
 .error-message {
   color: #b42318;
   margin: 0 0 12px;
