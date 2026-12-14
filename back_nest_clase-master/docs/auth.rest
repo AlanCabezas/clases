@@ -1,8 +1,29 @@
-POST http://localhost:3000/auth/register
+@baseUrl = http://localhost:3000
+@email = prueba-{{$guid}}@example.com
+@password = 123456
+
+### Registrar usuario
+# @name register
+POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-    "username":"Prueba",
-    "email":"dxtech@gmail.com",
-    "password":"123456"
+  "name": "Prueba REST",
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "age": 25
 }
+
+### Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Consultar usuarios (requiere iniciar sesión primero)
+GET {{baseUrl}}/users
+Authorization: Bearer {{login.response.body.token}}

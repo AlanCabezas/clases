@@ -16,10 +16,23 @@
       }
 
       <label for="login-password">Contraseña</label>
-      <input id="login-password" type="password" formControlName="password" placeholder="Tu contraseña" autocomplete="current-password" />
+      <p-password
+        id="login-password"
+        formControlName="password"
+        placeholder="Tu contraseña"
+        [toggleMask]="true"
+        [feedback]="false"
+        autocomplete="current-password"
+        inputStyleClass="w-full"
+      />
       @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
         <small>La contraseña debe tener entre 6 y 72 caracteres.</small>
       }
+
+      <label class="remember-option">
+        <input type="checkbox" formControlName="rememberMe" />
+        Recuérdame en este dispositivo
+      </label>
 
       @if (error()) {
         <p class="error-message" role="alert">{{ error() }}</p>
@@ -30,6 +43,7 @@
       </button>
     </form>
 
+    <p class="register-link"><a routerLink="/auth/forgot-password">¿Olvidaste tu contraseña?</a></p>
     <p class="register-link">¿No tienes cuenta? <a routerLink="/auth/register">Regístrate</a></p>
   </section>
 </main>

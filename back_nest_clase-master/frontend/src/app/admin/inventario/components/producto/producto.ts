@@ -1,15 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Table } from 'primeng/table';
-import { ProductRecord } from '../../../../models';
-
-const SAMPLE_PRODUCT: Omit<ProductRecord, 'id'> = {
-  nombre: 'Teclado',
-  imagen: 'https://placehold.co/80x60/f1f5f9/475569?text=Teclado',
-  precio: 394.96,
-  categoria: 'Herramientas',
-  stock: 12,
-};
+import { ApiService } from '../../../../api.service';
+import { authErrorMessage } from '../../../../auth/auth-error';
+import { CategoryRecord, ProductRecord } from '../../../../models';
+import { ProductService } from '../../services/product.service';
 
 @Component({
   selector: 'app-producto',
@@ -17,11 +12,15 @@ const SAMPLE_PRODUCT: Omit<ProductRecord, 'id'> = {
   templateUrl: './producto.html',
   styleUrl: './producto.css',
 })
-export class Producto {
+export class Producto implements OnInit {
   private readonly fb = inject(FormBuilder);
-  readonly products = signal<ProductRecord[]>(
-    Array.from({ length: 16 }, (_, index) => ({ ...SAMPLE_PRODUCT, id: index + 1 })),
-  );
+  private readonly api = inject(ApiService);
+  private readonly productService = inject(ProductService);
+  readonly products = signal<ProductRecord[]>([]);
+  readonly categories = signal<CategoryRecord[]>([]);
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly error = signal('');
   readonly exportColumns = [
     { field: 'id', header: 'Id' },
     { field: 'nombre', header: 'Nombre' },
@@ -32,23 +31,94 @@ export class Producto {
   ];
   readonly showForm = signal(false);
   readonly editingId = signal<number | null>(null);
+  selectedCategory: number | null = null;
+  readonly categoryFilters: { name: string; code: number | null }[] = [
+    { name: 'Todas', code: null },
+  ];
+  readonly page = signal(1);
+  readonly total = signal(0);
+  readonly lastPage = signal(1);
   readonly productForm = this.fb.nonNullable.group({
-    nombre: [SAMPLE_PRODUCT.nombre, [Validators.required, Validators.maxLength(100)]],
-    imagen: [SAMPLE_PRODUCT.imagen, [Validators.required, Validators.maxLength(500)]],
-    precio: [SAMPLE_PRODUCT.precio, [Validators.required, Validators.min(0)]],
-    categoria: [SAMPLE_PRODUCT.categoria, [Validators.required, Validators.maxLength(100)]],
-    stock: [SAMPLE_PRODUCT.stock, [Validators.required, Validators.min(0)]],
+    nombre: ['', [Validators.required, Validators.maxLength(250)]],
+    imagen: [''],
+    precio: [0, [Validators.required, Validators.min(0)]],
+    categoriaId: [0, [Validators.required, Validators.min(1)]],
+    stock: [0, [Validators.required, Validators.min(0)]],
   });
+
+  ngOnInit() {
+    this.loadCategories();
+    this.loadProducts();
+  }
+
+  private loadCategories() {
+    this.api.getCategories().subscribe({
+      next: (categories) => {
+        this.categories.set(categories);
+        this.categoryFilters.splice(
+          1,
+          this.categoryFilters.length - 1,
+          ...categories.map((category) => ({
+            name: category.nombre,
+            code: category.id,
+          })),
+        );
+      },
+      error: (error: unknown) => this.error.set(authErrorMessage(error)),
+    });
+  }
+
+  private loadProducts() {
+    this.loading.set(true);
+    this.error.set('');
+    this.productService
+      .funistar2({
+        page: this.page(),
+        categoryId: this.selectedCategory ?? undefined,
+      })
+      .subscribe({
+      next: (response) => {
+        this.products.set(response.data);
+        this.total.set(response.total);
+        this.lastPage.set(response.last_page);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(authErrorMessage(error));
+        this.loading.set(false);
+      },
+      });
+  }
+
+  filterByCategory(categoryId: number | null) {
+    this.selectedCategory = categoryId;
+    this.page.set(1);
+    this.loadProducts();
+  }
 
   openNew() {
     this.editingId.set(null);
-    this.productForm.reset(SAMPLE_PRODUCT);
+    this.error.set('');
+    this.productForm.reset({
+      nombre: '',
+      imagen: '',
+      precio: 0,
+      categoriaId: this.categories()[0]?.id ?? 0,
+      stock: 0,
+    });
     this.showForm.set(true);
   }
 
   editProduct(product: ProductRecord) {
     this.editingId.set(product.id);
-    this.productForm.reset(product);
+    this.error.set('');
+    this.productForm.reset({
+      nombre: product.nombre,
+      imagen: product.imagen ?? '',
+      precio: product.precio,
+      categoriaId: product.categoriaId ?? product.categoria.id,
+      stock: product.stock,
+    });
     this.showForm.set(true);
   }
 
@@ -58,30 +128,60 @@ export class Producto {
       return;
     }
 
+    this.saving.set(true);
+    this.error.set('');
     const id = this.editingId();
-    const product = this.productForm.getRawValue();
-    if (id === null) {
-      const nextId = Math.max(0, ...this.products().map((item) => item.id)) + 1;
-      this.products.update((items) => [...items, { ...product, id: nextId }]);
-    } else {
-      this.products.update((items) =>
-        items.map((item) => (item.id === id ? { ...product, id } : item)),
-      );
-    }
-    this.closeForm();
+    const formValue = this.productForm.getRawValue();
+    const product = {
+      ...formValue,
+      imagen: formValue.imagen.trim() || null,
+      categoriaId: Number(formValue.categoriaId),
+    };
+    const request =
+      id === null ? this.api.createProduct(product) : this.api.updateProduct(id, product);
+
+    request.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.closeForm();
+        this.loadProducts();
+      },
+      error: (error: unknown) => {
+        this.error.set(authErrorMessage(error));
+        this.saving.set(false);
+      },
+    });
   }
 
   deleteProduct(product: ProductRecord) {
     if (!window.confirm(`¿Eliminar el producto "${product.nombre}"?`)) {
       return;
     }
-    this.products.update((items) => items.filter((item) => item.id !== product.id));
+
+    this.saving.set(true);
+    this.error.set('');
+    this.api.deleteProduct(product.id).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.loadProducts();
+      },
+      error: (error: unknown) => {
+        this.error.set(authErrorMessage(error));
+        this.saving.set(false);
+      },
+    });
   }
 
   closeForm() {
     this.showForm.set(false);
     this.editingId.set(null);
-    this.productForm.reset(SAMPLE_PRODUCT);
+    this.productForm.reset({
+      nombre: '',
+      imagen: '',
+      precio: 0,
+      categoriaId: this.categories()[0]?.id ?? 0,
+      stock: 0,
+    });
   }
 
   exportCSV(table: Table) {

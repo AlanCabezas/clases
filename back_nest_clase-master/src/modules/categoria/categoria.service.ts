@@ -1,17 +1,28 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateCategoriaDto } from './dto/create-categoria.dto';
 import { UpdateCategoriaDto } from './dto/update-categoria.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Categoria } from './entities/categoria.entity';
+import { Producto } from '../producto/entities/producto.entity';
 
 @Injectable()
 export class CategoriaService {
-
-  constructor(@InjectRepository(Categoria) private categoriaRepository: Repository<Categoria>) {}
+  constructor(
+    @InjectRepository(Categoria)
+    private readonly categoriaRepository: Repository<Categoria>,
+    @InjectRepository(Producto)
+    private readonly productoRepository: Repository<Producto>,
+  ) {}
 
   create(createCategoriaDto: CreateCategoriaDto) {
-    return this.categoriaRepository.save(this.categoriaRepository.create(createCategoriaDto));
+    return this.categoriaRepository.save(
+      this.categoriaRepository.create(createCategoriaDto),
+    );
   }
 
   findAll() {
@@ -34,6 +45,14 @@ export class CategoriaService {
 
   async remove(id: number) {
     const categoria = await this.findOne(id);
+    const productCount = await this.productoRepository.countBy({
+      categoria: { id },
+    });
+    if (productCount > 0) {
+      throw new ConflictException(
+        'No se puede eliminar una categoría que tiene productos.',
+      );
+    }
     await this.categoriaRepository.remove(categoria);
     return { id, deleted: true };
   }

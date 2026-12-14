@@ -28,4 +28,8 @@ export class ConfigService {
   get(key: string): string {
     return this.envConfig[key];
   }
+
+  getOptional(key: string): string | undefined {
+    return this.envConfig[key]?.trim() || undefined;
+  }
 }

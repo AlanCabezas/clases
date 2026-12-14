@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CategoriaService } from './categoria.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Categoria } from './entities/categoria.entity';
+import { Producto } from '../producto/entities/producto.entity';
 
 describe('CategoriaService', () => {
   let service: CategoriaService;
@@ -11,6 +12,7 @@ describe('CategoriaService', () => {
     remove: jest.Mock;
     save: jest.Mock;
   };
+  let productoRepository: { countBy: jest.Mock };
 
   beforeEach(async () => {
     categoriaRepository = {
@@ -19,10 +21,15 @@ describe('CategoriaService', () => {
       remove: jest.fn(),
       save: jest.fn(),
     };
+    productoRepository = { countBy: jest.fn().mockResolvedValue(0) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        { provide: getRepositoryToken(Categoria), useValue: categoriaRepository },
+        {
+          provide: getRepositoryToken(Categoria),
+          useValue: categoriaRepository,
+        },
+        { provide: getRepositoryToken(Producto), useValue: productoRepository },
         CategoriaService,
       ],
     }).compile();
@@ -67,5 +74,15 @@ describe('CategoriaService', () => {
     await expect(service.remove(1)).resolves.toEqual({ id: 1, deleted: true });
     expect(categoriaRepository.findOneBy).toHaveBeenCalledWith({ id: 1 });
     expect(categoriaRepository.remove).toHaveBeenCalledWith(category);
+  });
+
+  it('prevents deleting a category that still has products', async () => {
+    categoriaRepository.findOneBy.mockResolvedValue({ id: 1, nombre: 'Ropa' });
+    productoRepository.countBy.mockResolvedValue(1);
+
+    await expect(service.remove(1)).rejects.toThrow(
+      'No se puede eliminar una categoría que tiene productos.',
+    );
+    expect(categoriaRepository.remove).not.toHaveBeenCalled();
   });
 });

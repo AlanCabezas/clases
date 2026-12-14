@@ -2,22 +2,46 @@
   <h2>Perfil</h2>
   <p>Configuración del perfil del usuario administrador.</p>
 
-  <form>
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+  @if (success()) {
+    <p class="success-message" role="status">{{ success() }}</p>
+  }
+
+  <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
     <div class="field">
-      <label>Nombre</label>
-      <input type="text" value="Juan Pérez" />
+      <label for="profile-name">Nombre</label>
+      <input
+        id="profile-name"
+        type="text"
+        formControlName="name"
+        [disabled]="loading() || saving()"
+      />
     </div>
 
     <div class="field">
-      <label>Email</label>
-      <input type="email" value="juan@correo.com" />
+      <label for="profile-email">Email</label>
+      <input
+        id="profile-email"
+        type="email"
+        formControlName="email"
+        [disabled]="loading() || saving()"
+      />
     </div>
 
     <div class="field">
-      <label>Rol</label>
-      <input type="text" value="Administrador" />
+      <label for="profile-role">Rol</label>
+      <select id="profile-role" formControlName="roleId" [disabled]="loading() || saving()">
+        <option [ngValue]="0" disabled>Selecciona un rol</option>
+        @for (role of roles(); track role.id) {
+          <option [ngValue]="role.id">{{ role.nombre }}</option>
+        }
+      </select>
     </div>
 
-    <button type="button">Guardar cambios</button>
+    <button type="submit" [disabled]="loading() || saving() || profileForm.invalid">
+      {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+    </button>
   </form>
 </section>

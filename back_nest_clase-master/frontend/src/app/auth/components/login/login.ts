@@ -20,7 +20,15 @@ export class Login {
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(72)]],
+    rememberMe: [false],
   });
+
+  constructor() {
+    const rememberedEmail = localStorage.getItem('back_nest_remembered_email');
+    if (rememberedEmail) {
+      this.loginForm.patchValue({ email: rememberedEmail, rememberMe: true });
+    }
+  }
 
   login() {
     if (this.loginForm.invalid) {
@@ -30,7 +38,8 @@ export class Login {
 
     this.busy.set(true);
     this.error.set('');
-    this.auth.login(this.loginForm.getRawValue()).subscribe({
+    const { email, password, rememberMe } = this.loginForm.getRawValue();
+    this.auth.login({ email, password }, rememberMe).subscribe({
       next: () => {
         this.busy.set(false);
         void this.router.navigateByUrl('/admin/categoria');

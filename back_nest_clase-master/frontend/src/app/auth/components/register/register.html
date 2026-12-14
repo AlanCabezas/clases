@@ -46,7 +46,15 @@
           </div>
           <div class="field">
             <label for="register-password">Contraseña</label>
-            <input id="register-password" type="password" formControlName="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+            <p-password
+              id="register-password"
+              formControlName="password"
+              placeholder="Mínimo 6 caracteres"
+              [toggleMask]="true"
+              [feedback]="false"
+              autocomplete="new-password"
+              inputStyleClass="w-full"
+            />
             @if (registerForm.controls.password.invalid && registerForm.controls.password.touched) {
               <small class="field-error">Usa entre 6 y 72 caracteres.</small>
             }

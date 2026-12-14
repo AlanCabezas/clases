@@ -113,6 +113,20 @@
   cursor: not-allowed;
 }
 
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.remember-option input {
+  width: auto;
+  min-height: auto;
+  margin: 0;
+}
+
 .register-link {
   margin: 22px 0 0;
   color: #64748b;

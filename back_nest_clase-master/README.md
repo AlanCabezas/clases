@@ -75,9 +75,77 @@ directamente a PostgreSQL.
    peticiones al API en `http://localhost:3000`; NestJS permite ambos puertos
    locales mediante CORS.
 
+### Inicio de sesión, registro y contraseñas
+
+- En `/auth/login`, **Recuérdame** conserva la sesión durante 30 días en este
+  dispositivo. Sin marcarlo, la sesión queda en `sessionStorage` y el token
+  vence en una hora. La contraseña nunca se guarda en el navegador; si se
+  recuerda la cuenta, solo se conserva el correo.
+- El formulario de `/auth/register` crea una cuenta mediante
+  `POST /auth/register`.
+- **¿Olvidaste tu contraseña?** abre `/auth/forgot-password`. Para que el enlace
+  de restablecimiento llegue al usuario, configura `SMTP_HOST`, `SMTP_PORT`,
+  `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` y `FRONTEND_URL` en
+  `.env.development` (o en `.env.production`). Usa las variables SMTP de
+  `env.development.example` como guía; no subas credenciales al repositorio.
+- El enlace aleatorio de un solo uso vence en 30 minutos. La base de datos solo
+  guarda el hash del token; aplica la migración
+  `1795000000003-add-password-reset-fields` con `npm run migration:run`.
+- Con sesión iniciada, el icono de llave de la barra superior abre
+  `/auth/change-password`; la API verifica la contraseña actual antes de
+  actualizarla.
+
+#### Guía breve para defender la implementación
+
+1. **Interfaz:** `frontend/src/app/auth/components/login/` contiene el login.
+   `login.ts` valida el formulario y pasa la preferencia de persistencia a
+   `AuthService`; `login.html` muestra Recuérdame y los enlaces de recuperación
+   y registro.
+2. **Persistencia de sesión:** `frontend/src/app/auth.service.ts` guarda el
+   token y datos públicos de usuario en `localStorage` o `sessionStorage`. No
+   persiste contraseñas. `auth.interceptor.ts` adjunta el token a las peticiones
+   y `auth.guard.ts` protege rutas.
+3. **Registro:** `frontend/src/app/auth/components/register/` presenta el
+   formulario; el backend valida con `RegisterAuthDto` y crea el usuario en
+   `src/modules/auth/auth.service.ts`, guardando la contraseña con bcrypt.
+4. **Recuperación y cambio:** las vistas están en
+   `frontend/src/app/auth/components/password-management/`; sus rutas se
+   registran en `auth-routing-module.ts`. El backend expone
+   `POST /auth/forgot-password`, `POST /auth/reset-password` y
+   `POST /auth/change-password` desde `src/modules/auth/auth.controller.ts`.
+5. **Seguridad y correo:** `src/modules/auth/auth.service.ts` genera un token
+   aleatorio, guarda únicamente su hash y establece una expiración. El envío
+   SMTP está en `src/modules/auth/auth-email.service.ts`; su configuración se
+   lee en `src/config/config.service.ts`.
+6. **Base de datos:** `src/modules/users/entities/user.entity.ts` mapea los
+   campos temporales del token. La migración
+   `src/database/migration/1795000000003-add-password-reset-fields.ts` añade
+   esas columnas a PostgreSQL.
+
 El registro solicita nombre, correo, edad y contraseña. Las contraseñas se
 almacenan con hash y las operaciones de usuarios y categorías requieren iniciar
 sesión.
+
+### Módulos del API
+
+Además de autenticación, usuarios y categorías, el backend expone CRUD protegido
+mediante JWT para personas, productos, clientes, pedidos y roles. La
+migración `1795000000000-create-business-modules` crea las tablas y relaciones:
+
+- Una persona puede estar asociada a un usuario.
+- Un usuario puede tener un rol; al eliminar el rol, el usuario queda sin rol.
+- Cada producto pertenece a una categoría, que no se puede eliminar mientras
+  tenga productos.
+- Un pedido pertenece a un cliente y contiene productos; su total se calcula
+  sumando el precio de cada producto incluido.
+- Un cliente con pedidos no se puede eliminar.
+- La migración de roles iniciales crea `Administrador` y `Usuario`; se puede
+  asignar uno desde el perfil.
+
+Los endpoints y sus esquemas aparecen en Swagger (`http://localhost:3000/api`).
+Usa **Authorize** con el token obtenido en `/auth/login` para probar las rutas
+protegidas. El formulario de productos del frontend aún usa datos locales de
+demostración; estos endpoints están disponibles en el backend.
 
 ### Cómo se refleja la Clase 13
 

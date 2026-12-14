@@ -1,0 +1,33 @@
+@baseUrl = http://localhost:3000
+
+### Listar productos
+GET {{baseUrl}}/producto
+
+### Crear producto
+POST {{baseUrl}}/producto
+Content-Type: application/json
+
+{
+  "nombre": "Monitor",
+  "precio": 570.95,
+  "stock": 13,
+  "categoriaId": 1
+}
+
+### Busqueda por nombre
+GET {{baseUrl}}/producto/back?q=IM
+
+### Orden ascendente por precio
+GET {{baseUrl}}/producto/back?sort=asc
+
+### Orden descendente por precio
+GET {{baseUrl}}/producto/back?sort=desc
+
+### Paginacion
+GET {{baseUrl}}/producto/back?page=3
+
+### Paginacion con filtro
+GET {{baseUrl}}/producto/back?page=1&q=mm
+
+### Paginacion con filtro y orden ascendente
+GET {{baseUrl}}/producto/back?page=1&q=mm&sort=asc

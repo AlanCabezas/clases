@@ -3,6 +3,12 @@ export interface UserRecord {
   name: string | null;
   email: string | null;
   age: number;
+  roleId: number | null;
+}
+
+export interface RoleRecord {
+  id: number;
+  nombre: string;
 }
 
 export interface CategoryRecord {
@@ -16,6 +22,7 @@ export interface UserPayload {
   email: string;
   age: number;
   password?: string;
+  roleId?: number | null;
 }
 
 export interface CategoryPayload {
@@ -26,10 +33,23 @@ export interface CategoryPayload {
 export interface ProductRecord {
   id: number;
   nombre: string;
-  imagen: string;
+  imagen: string | null;
   precio: number;
-  categoria: string;
+  categoria: CategoryRecord;
+  categoriaId: number;
   stock: number;
+  descripcion: string | null;
+  estado: boolean;
+}
+
+export interface ProductPayload {
+  nombre: string;
+  imagen: string | null;
+  precio: number;
+  categoriaId: number;
+  stock: number;
+  descripcion?: string | null;
+  estado?: boolean;
 }
 
 export interface AuthUser {
@@ -37,9 +57,17 @@ export interface AuthUser {
   name: string | null;
   email: string | null;
   age: number;
+  roleId?: number | null;
 }
 
 export interface AuthResponse {
   token: string;
   user: AuthUser;
+}
+
+export interface PaginatedProducts {
+  data: ProductRecord[];
+  total: number;
+  page: number;
+  last_page: number;
 }

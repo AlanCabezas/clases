@@ -1,26 +1,57 @@
-POST http://127.0.0.1:3000/auth/register
+@baseUrl = http://localhost:3000
+@email = prueba-{{$guid}}@example.com
+@password = 123456
+
+### Registrar usuario
+# @name register
+POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-    "name": "Prueba",
-    "email": "jonathancoloma825@gmail.com",
-    "password": "123456"
-
+  "name": "Prueba REST",
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "age": 25
 }
 
-
-### login sin conexion a BBD
-
-POST http://127.0.0.1:3000/auth/login
+### Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-    "name": "prueba2",
-    "email": "rp2@hm.com",
-    "password": "1234567"
-
+  "email": "{{register.response.body.$.user.email}}",
+  "password": "{{password}}",
+  "rememberMe": true
 }
 
-### users
-GET http://127.0.0.1:3000/users
-Authorization: Bearer eyJhGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJl
+### Consultar usuarios (requiere iniciar sesión primero)
+GET {{baseUrl}}/users
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Solicitar recuperación de contraseña
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+### Restablecer contraseña (copia el token recibido por correo)
+POST {{baseUrl}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "token": "pega-aqui-el-token-del-correo",
+  "newPassword": "nueva-clave-segura"
+}
+
+### Cambiar contraseña con sesión iniciada
+POST {{baseUrl}}/auth/change-password
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{password}}",
+  "newPassword": "nueva-clave-segura"
+}

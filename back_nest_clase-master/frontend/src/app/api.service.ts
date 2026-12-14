@@ -1,7 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { API_BASE_URL } from './api.config';
-import { CategoryPayload, CategoryRecord, UserPayload, UserRecord } from './models';
+import {
+  CategoryPayload,
+  CategoryRecord,
+  ProductPayload,
+  ProductRecord,
+  RoleRecord,
+  UserPayload,
+  UserRecord,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -9,6 +17,10 @@ export class ApiService {
 
   getUsers() {
     return this.http.get<UserRecord[]>(`${API_BASE_URL}/users`);
+  }
+
+  getUser(id: number) {
+    return this.http.get<UserRecord>(`${API_BASE_URL}/users/${id}`);
   }
 
   createUser(user: UserPayload) {
@@ -21,6 +33,10 @@ export class ApiService {
 
   deleteUser(id: number) {
     return this.http.delete<{ id: number; deleted: boolean }>(`${API_BASE_URL}/users/${id}`);
+  }
+
+  getRoles() {
+    return this.http.get<RoleRecord[]>(`${API_BASE_URL}/role`);
   }
 
   getCategories() {
@@ -37,5 +53,21 @@ export class ApiService {
 
   deleteCategory(id: number) {
     return this.http.delete<{ id: number; deleted: boolean }>(`${API_BASE_URL}/categoria/${id}`);
+  }
+
+  getProducts() {
+    return this.http.get<ProductRecord[]>(`${API_BASE_URL}/producto`);
+  }
+
+  createProduct(product: ProductPayload) {
+    return this.http.post<ProductRecord>(`${API_BASE_URL}/producto`, product);
+  }
+
+  updateProduct(id: number, product: ProductPayload) {
+    return this.http.patch<ProductRecord>(`${API_BASE_URL}/producto/${id}`, product);
+  }
+
+  deleteProduct(id: number) {
+    return this.http.delete<{ id: number; deleted: boolean }>(`${API_BASE_URL}/producto/${id}`);
   }
 }

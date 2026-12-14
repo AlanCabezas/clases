@@ -1,17 +1,49 @@
 <section class="panel product-panel">
   <div class="product-toolbar">
-    <button class="primary-button new-product-button" type="button" (click)="openNew()">
-      <i class="pi pi-plus" aria-hidden="true"></i> Nuevo
-    </button>
-    <button class="export-button" type="button" (click)="exportCSV(productsTable)">
-      <i class="pi pi-upload" aria-hidden="true"></i> Exportar
-    </button>
+    <p-select
+      [options]="categoryFilters"
+      [(ngModel)]="selectedCategory"
+      optionLabel="name"
+      optionValue="code"
+      placeholder="Filtrar por categoría"
+      (onChange)="filterByCategory($event.value)"
+    />
+    <button
+      pButton
+      pRipple
+      label="Nuevo"
+      icon="pi pi-plus"
+      class="p-button-success"
+      type="button"
+      [disabled]="saving() || categories().length === 0"
+      (click)="openNew()"
+    ></button>
+    <button
+      pButton
+      pRipple
+      label="Exportar"
+      icon="pi pi-upload"
+      class="p-button-success"
+      (click)="exportCSV(productsTable)"
+    ></button>
   </div>
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+  @if (!loading() && categories().length === 0) {
+    <p class="error-message" role="status">
+      Para registrar productos, primero crea una categoría en Inventario &gt; Categoría.
+    </p>
+  }
 
   <p-table
     #productsTable
     [value]="products()"
     [columns]="exportColumns"
+    [loading]="loading()"
+    sortField="id"
+    [sortOrder]="1"
     [globalFilterFields]="['id', 'nombre', 'categoria', 'precio', 'stock']"
     [paginator]="true"
     [rows]="10"
@@ -43,9 +75,7 @@
         <th pSortableColumn="nombre" scope="col">Nombre <p-sortIcon field="nombre" /></th>
         <th scope="col">Imagen</th>
         <th pSortableColumn="precio" scope="col">Precio <p-sortIcon field="precio" /></th>
-        <th pSortableColumn="categoria" scope="col">
-          Categoría <p-sortIcon field="categoria" />
-        </th>
+        <th scope="col">Categoría <p-sortIcon field="categoria" /></th>
         <th pSortableColumn="stock" scope="col">Stock <p-sortIcon field="stock" /></th>
         <th scope="col">Acciones</th>
       </tr>
@@ -55,10 +85,14 @@
         <td>{{ product.id }}</td>
         <td>{{ product.nombre }}</td>
         <td>
-          <img class="product-image" [src]="product.imagen" [alt]="product.nombre" />
+          @if (product.imagen) {
+            <img class="product-image" [src]="product.imagen" [alt]="product.nombre" />
+          } @else {
+            <span>Sin imagen</span>
+          }
         </td>
         <td>{{ product.precio | currency: 'USD' }}</td>
-        <td>{{ product.categoria }}</td>
+        <td>{{ product.categoria.nombre }}</td>
         <td>{{ product.stock }}</td>
         <td class="product-actions">
           <button
@@ -66,6 +100,7 @@
             type="button"
             [attr.aria-label]="'Editar ' + product.nombre"
             title="Editar producto"
+            [disabled]="saving()"
             (click)="editProduct(product)"
           >
             <i class="pi pi-pencil" aria-hidden="true"></i>
@@ -75,6 +110,7 @@
             type="button"
             [attr.aria-label]="'Eliminar ' + product.nombre"
             title="Eliminar producto"
+            [disabled]="saving()"
             (click)="deleteProduct(product)"
           >
             <i class="pi pi-trash" aria-hidden="true"></i>
@@ -88,11 +124,6 @@
       </tr>
     </ng-template>
   </p-table>
-
-  <p class="product-demo-notice">
-    Datos de ejemplo para la lección. Los cambios se mantienen solo mientras esta página está
-    abierta; todavía no hay un recurso de productos en el backend.
-  </p>
 </section>
 
 <p-dialog
@@ -112,18 +143,40 @@
     <input id="product-image" pInputText formControlName="imagen" />
 
     <label for="product-price">Precio</label>
-    <input id="product-price" pInputText type="number" min="0" step="0.01" formControlName="precio" />
+    <input
+      id="product-price"
+      pInputText
+      type="number"
+      min="0"
+      step="0.01"
+      formControlName="precio"
+    />
 
     <label for="product-category">Categoría</label>
-    <input id="product-category" pInputText formControlName="categoria" />
+    <select id="product-category" formControlName="categoriaId">
+      <option [ngValue]="0" disabled>Selecciona una categoría</option>
+      @for (category of categories(); track category.id) {
+        <option [ngValue]="category.id">{{ category.nombre }}</option>
+      }
+    </select>
 
     <label for="product-stock">Stock</label>
     <input id="product-stock" pInputText type="number" min="0" formControlName="stock" />
 
+    @if (error()) {
+      <p class="error-message" role="alert">{{ error() }}</p>
+    }
+
     <footer class="product-form-actions">
-      <button class="text-button" type="button" (click)="closeForm()">Cancelar</button>
-      <button class="primary-button" type="submit" [disabled]="productForm.invalid">
-        {{ editingId() === null ? 'Guardar' : 'Guardar cambios' }}
+      <button class="text-button" type="button" (click)="closeForm()" [disabled]="saving()">
+        Cancelar
+      </button>
+      <button
+        class="primary-button"
+        type="submit"
+        [disabled]="saving() || productForm.invalid || categories().length === 0"
+      >
+        {{ saving() ? 'Guardando...' : editingId() === null ? 'Guardar' : 'Guardar cambios' }}
       </button>
     </footer>
   </form>

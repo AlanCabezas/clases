@@ -60,31 +60,6 @@
     </ng-template>
   </p-table>
 
-  <ul class="category-list">
-    @for (category of categories(); track category.id) {
-      <li>{{ category.nombre }} - {{ category.detalle_string }}</li>
-    }
-  </ul>
-
-  <table class="basic-table" aria-label="Listado básico de categorías">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>NOMBRE</th>
-        <th>DETALLE</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (category of categories(); track category.id) {
-        <tr>
-          <td>{{ category.id }}</td>
-          <td>{{ category.nombre }}</td>
-          <td>{{ category.detalle_string }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-
   <p-dialog
     [header]="editingId() === null ? 'Categoría' : 'Editar categoría'"
     [visible]="showCreateForm()"
