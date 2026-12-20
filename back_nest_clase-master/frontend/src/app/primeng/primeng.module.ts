@@ -6,6 +6,8 @@ import { PasswordModule } from 'primeng/password';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
+import { FileUploadModule } from 'primeng/fileupload';
+import { ImageModule } from 'primeng/image';
 
 @NgModule({
   imports: [
@@ -16,6 +18,8 @@ import { ToolbarModule } from 'primeng/toolbar';
     PasswordModule,
     SelectModule,
     ToolbarModule,
+    FileUploadModule,
+    ImageModule,
   ],
   exports: [
     ButtonModule,
@@ -25,6 +29,8 @@ import { ToolbarModule } from 'primeng/toolbar';
     PasswordModule,
     SelectModule,
     ToolbarModule,
+    FileUploadModule,
+    ImageModule,
   ],
 })
 export class PrimengModule {}

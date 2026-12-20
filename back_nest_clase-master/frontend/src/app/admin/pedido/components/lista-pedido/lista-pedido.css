@@ -1,0 +1,21 @@
+.order-list {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.order-list h2 {
+  margin: 0 0 12px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #6366f1;
+  color: #fff;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.error-message {
+  color: #dc2626;
+}

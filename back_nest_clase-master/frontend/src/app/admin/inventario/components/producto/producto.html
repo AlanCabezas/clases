@@ -46,7 +46,10 @@
     [sortOrder]="1"
     [globalFilterFields]="['id', 'nombre', 'categoria', 'precio', 'stock']"
     [paginator]="true"
-    [rows]="10"
+    [lazy]="true"
+    [totalRecords]="total()"
+    [rows]="rows()"
+    (onLazyLoad)="loadProductsLazy($event)"
     [rowsPerPageOptions]="[10, 20, 30]"
     [showCurrentPageReport]="true"
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos"
@@ -64,7 +67,7 @@
             type="text"
             placeholder="Buscar..."
             aria-label="Buscar productos"
-            (input)="productsTable.filterGlobal(search.value, 'contains')"
+            (keyup)="buscar($event)"
           />
         </label>
       </div>
@@ -86,15 +89,25 @@
         <td>{{ product.nombre }}</td>
         <td>
           @if (product.imagen) {
-            <img class="product-image" [src]="product.imagen" [alt]="product.nombre" />
+            <img class="product-image" [src]="imagenUrl(product.imagen)" [alt]="product.nombre" />
           } @else {
             <span>Sin imagen</span>
           }
         </td>
         <td>{{ product.precio | currency: 'USD' }}</td>
-        <td>{{ product.categoria.nombre }}</td>
+        <td>{{ product.categoria?.nombre || 'Sin categoría' }}</td>
         <td>{{ product.stock }}</td>
         <td class="product-actions">
+          <button
+            class="icon-button image-button"
+            type="button"
+            [attr.aria-label]="'Actualizar imagen de ' + product.nombre"
+            title="Actualizar imagen"
+            [disabled]="saving()"
+            (click)="openImageUpload(product)"
+          >
+            <i class="pi pi-image" aria-hidden="true"></i>
+          </button>
           <button
             class="icon-button edit-button"
             type="button"
@@ -180,4 +193,28 @@
       </button>
     </footer>
   </form>
+</p-dialog>
+
+<p-dialog
+  header="Actualizar imagen"
+  [visible]="showImageForm()"
+  (visibleChange)="showImageForm.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(32rem, 95vw)' }"
+>
+  <p class="image-product-label">Id Producto: {{ imageProductId() }}</p>
+  <p-fileupload
+    name="imagen"
+    mode="advanced"
+    [customUpload]="true"
+    [multiple]="false"
+    accept="image/png,image/jpeg,image/gif,image/webp"
+    [maxFileSize]="4194304"
+    chooseLabel="Elegir"
+    uploadLabel="Subir"
+    cancelLabel="Cancelar"
+    (uploadHandler)="subirImagen($event)"
+  />
 </p-dialog>

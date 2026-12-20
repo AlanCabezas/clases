@@ -1,6 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { Table } from 'primeng/table';
+import { Table, TableLazyLoadEvent } from 'primeng/table';
+import { FileUploadHandlerEvent } from 'primeng/fileupload';
+import { environment } from '../../../../../environments/environment';
 import { ApiService } from '../../../../api.service';
 import { authErrorMessage } from '../../../../auth/auth-error';
 import { CategoryRecord, ProductRecord } from '../../../../models';
@@ -30,6 +32,9 @@ export class Producto implements OnInit {
     { field: 'stock', header: 'Stock' },
   ];
   readonly showForm = signal(false);
+  readonly showImageForm = signal(false);
+  readonly imageProductId = signal<number | null>(null);
+  readonly imageProductName = signal('');
   readonly editingId = signal<number | null>(null);
   selectedCategory: number | null = null;
   readonly categoryFilters: { name: string; code: number | null }[] = [
@@ -38,6 +43,8 @@ export class Producto implements OnInit {
   readonly page = signal(1);
   readonly total = signal(0);
   readonly lastPage = signal(1);
+  readonly buscador = signal('');
+  readonly rows = signal(10);
   readonly productForm = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(250)]],
     imagen: [''],
@@ -45,6 +52,11 @@ export class Producto implements OnInit {
     categoriaId: [0, [Validators.required, Validators.min(1)]],
     stock: [0, [Validators.required, Validators.min(0)]],
   });
+
+  imagenUrl(imagen: string | null) {
+    if (!imagen) return '';
+    return imagen.startsWith('/uploads') ? `${environment.apiBaseUrl}${imagen}` : imagen;
+  }
 
   ngOnInit() {
     this.loadCategories();
@@ -75,6 +87,8 @@ export class Producto implements OnInit {
       .funistar2({
         page: this.page(),
         categoryId: this.selectedCategory ?? undefined,
+        q: this.buscador() || undefined,
+        limit: this.rows(),
       })
       .subscribe({
       next: (response) => {
@@ -94,6 +108,47 @@ export class Producto implements OnInit {
     this.selectedCategory = categoryId;
     this.page.set(1);
     this.loadProducts();
+  }
+
+  loadProductsLazy(event: TableLazyLoadEvent) {
+    const limit = event.rows ?? 10;
+    const page = Math.floor((event.first ?? 0) / limit) + 1;
+    this.rows.set(limit);
+    this.page.set(page);
+    this.loadProducts();
+  }
+
+  buscar(event: KeyboardEvent) {
+    if (event.key !== 'Enter') return;
+    const input = event.target as HTMLInputElement;
+    this.buscador.set(input.value.trim());
+    this.page.set(1);
+    this.loadProducts();
+  }
+
+  subirImagen(event: FileUploadHandlerEvent) {
+    const file = event.files[0];
+    const productId = this.imageProductId();
+    if (!file || productId === null) return;
+
+    const formData = new FormData();
+    formData.append('imagen', file);
+    this.productService.actualizarImagen(productId, formData).subscribe({
+      next: () => {
+        this.showImageForm.set(false);
+        this.imageProductId.set(null);
+        this.imageProductName.set('');
+        this.loadProducts();
+      },
+      error: (error: unknown) => this.error.set(authErrorMessage(error)),
+    });
+  }
+
+  openImageUpload(product: ProductRecord) {
+    this.error.set('');
+    this.imageProductId.set(product.id);
+    this.imageProductName.set(product.nombre);
+    this.showImageForm.set(true);
   }
 
   openNew() {

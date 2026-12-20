@@ -10,6 +10,9 @@ export class Cliente {
   @Column({ type: 'varchar', length: 100 })
   nombre!: string;
 
+  @Column({ type: 'varchar', length: 30, unique: true, nullable: true })
+  dni!: string | null;
+
   @Column({ type: 'varchar', length: 255, unique: true, nullable: true })
   email!: string | null;
 

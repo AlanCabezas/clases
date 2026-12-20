@@ -23,7 +23,21 @@ export class ClienteService {
     ) {
       throw new ConflictException('Ya existe un cliente con ese correo.');
     }
+    if (
+      dto.dni &&
+      (await this.clienteRepository.findOneBy({ dni: dto.dni }))
+    ) {
+      throw new ConflictException('Ya existe un cliente con ese DNI.');
+    }
     return this.clienteRepository.save(this.clienteRepository.create(dto));
+  }
+
+  buscar(buscar: string) {
+    return this.clienteRepository
+      .createQueryBuilder('cliente')
+      .where('cliente.dni LIKE :buscar', { buscar: `%${buscar}%` })
+      .orWhere('cliente.nombre LIKE :buscar', { buscar: `%${buscar}%` })
+      .getMany();
   }
 
   findAll() {

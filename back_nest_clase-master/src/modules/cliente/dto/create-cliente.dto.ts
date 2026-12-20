@@ -14,6 +14,12 @@ export class CreateClienteDto {
   @MaxLength(100)
   nombre!: string;
 
+  @ApiPropertyOptional({ maxLength: 30, example: '1234567890' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  dni?: string | null;
+
   @ApiPropertyOptional({ maxLength: 255, example: 'cliente@ejemplo.com' })
   @IsOptional()
   @IsEmail()

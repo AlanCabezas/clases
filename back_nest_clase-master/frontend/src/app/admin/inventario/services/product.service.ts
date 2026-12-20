@@ -11,12 +11,14 @@ export class ProductService {
 
   funistar2(params: {
     page?: number;
+    limit?: number;
     q?: string;
     sort?: 'asc' | 'desc';
     categoryId?: number;
   }) {
     const query = new URLSearchParams();
     if (params.page) query.set('page', String(params.page));
+    if (params.limit) query.set('limit', String(params.limit));
     if (params.q) query.set('q', params.q);
     if (params.sort) query.set('sort', params.sort);
     if (params.categoryId) query.set('categoryId', String(params.categoryId));
@@ -29,5 +31,12 @@ export class ProductService {
 
   funistar() {
     return this.funistar2({});
+  }
+
+  actualizarImagen(id: number, formData: FormData) {
+    return this.http.post(
+      `${environment.apiBaseUrl}/producto/${id}/actualizar-img`,
+      formData,
+    );
   }
 }

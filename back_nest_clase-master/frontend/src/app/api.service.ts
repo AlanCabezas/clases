@@ -9,6 +9,10 @@ import {
   RoleRecord,
   UserPayload,
   UserRecord,
+  ClienteRecord,
+  CreatePedidoPayload,
+  CreateClientePayload,
+  PedidoRecord,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -69,5 +73,31 @@ export class ApiService {
 
   deleteProduct(id: number) {
     return this.http.delete<{ id: number; deleted: boolean }>(`${API_BASE_URL}/producto/${id}`);
+  }
+
+  getClientes() {
+    return this.http.get<ClienteRecord[]>(`${API_BASE_URL}/cliente`);
+  }
+
+  buscarClientes(q: string) {
+    return this.http.get<ClienteRecord[]>(`${API_BASE_URL}/cliente?q=${encodeURIComponent(q)}`);
+  }
+
+  createCliente(cliente: CreateClientePayload) {
+    return this.http.post<ClienteRecord>(`${API_BASE_URL}/cliente`, cliente);
+  }
+
+  getPedidos() {
+    return this.http.get<PedidoRecord[]>(`${API_BASE_URL}/pedido`);
+  }
+
+  deletePedido(id: number) {
+    return this.http.delete<{ id: number; deleted: boolean }>(
+      `${API_BASE_URL}/pedido/${id}`,
+    );
+  }
+
+  createPedido(pedido: CreatePedidoPayload) {
+    return this.http.post<PedidoRecord>(`${API_BASE_URL}/pedido`, pedido);
   }
 }

@@ -55,4 +55,12 @@ export class Pedido {
 
   @RelationId((pedido: Pedido) => pedido.productos)
   productoIds!: number[];
+
+  @Column({ type: 'jsonb', default: [] })
+  detalles!: {
+    id: number;
+    nombre: string;
+    cantidad: number;
+    precio: number;
+  }[];
 }

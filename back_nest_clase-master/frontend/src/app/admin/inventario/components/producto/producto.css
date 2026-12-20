@@ -100,6 +100,11 @@
   background: #22c55e;
 }
 
+.image-button {
+  border-color: #3b82f6;
+  background: #3b82f6;
+}
+
 .delete-button {
   border-color: #f97316;
   background: #f97316;

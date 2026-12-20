@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -28,8 +29,13 @@ export class ClienteController {
   }
 
   @Get()
-  findAll() {
-    return this.clienteService.findAll();
+  findAll(@Query('q') q?: string) {
+    return q ? this.clienteService.buscar(q) : this.clienteService.findAll();
+  }
+
+  @Get('q/:q')
+  buscar(@Param('q') q: string) {
+    return this.clienteService.buscar(q);
   }
 
   @Get(':id')

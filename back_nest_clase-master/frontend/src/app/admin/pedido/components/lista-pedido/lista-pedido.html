@@ -1,1 +1,89 @@
-<p>lista-pedido works!</p>
+<section class="order-list card">
+  <h2>Pedidos</h2>
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+
+  <p-table
+    [value]="pedidos()"
+    [loading]="loading()"
+    [paginator]="true"
+    [rows]="10"
+    responsiveLayout="scroll"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Id</th>
+        <th>Cliente</th>
+        <th>Fecha</th>
+        <th>Total</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-pedido>
+      <tr>
+        <td>{{ pedido.id }}</td>
+        <td>{{ pedido.cliente.nombre }}</td>
+        <td>{{ pedido.fecha | date: 'short' }}</td>
+        <td>{{ pedido.total | currency: 'USD' }}</td>
+        <td>{{ pedido.detalles?.length ? pedido.detalles.length : pedido.productos.length }}</td>
+        <td>
+          <button
+            pButton
+            pRipple
+            icon="pi pi-table"
+            rounded
+            severity="info"
+            type="button"
+            label="Ver Detalle"
+            (click)="showDialogPedido(pedido)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="7">No hay pedidos registrados.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>
+
+<p-dialog
+  [header]="'Pedido #' + (detallePedido()?.id ?? '')"
+  [visible]="mostrarPedido()"
+  (visibleChange)="mostrarPedido.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+  [style]="{ width: '50vw' }"
+>
+  @if (detallePedido(); as pedido) {
+    <h4>DATOS CLIENTE:</h4>
+    <p><strong>Nombre:</strong> {{ pedido.cliente.nombre }}</p>
+    <p><strong>DNI:</strong> {{ pedido.cliente.dni || '-' }}</p>
+    <p><strong>Teléfono:</strong> {{ pedido.cliente.telefono || '-' }}</p>
+
+    <p-table [value]="detallesPedido(pedido)">
+      <ng-template #header>
+        <tr>
+          <th>Id</th>
+          <th>Nombre</th>
+          <th>Cantidad</th>
+          <th>Precio</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-detalle>
+        <tr>
+          <td>{{ detalle.id }}</td>
+          <td>{{ detalle.nombre }}</td>
+          <td>{{ detalle.cantidad }}</td>
+          <td>{{ detalle.precio | currency: 'USD' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</p-dialog>

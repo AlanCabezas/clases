@@ -2,9 +2,17 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { join } from 'path';
+import { existsSync, mkdirSync } from 'fs';
+import express from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const uploadsDirectory = join(process.cwd(), 'uploads');
+  if (!existsSync(uploadsDirectory)) {
+    mkdirSync(uploadsDirectory, { recursive: true });
+  }
+  app.use('/uploads', express.static(uploadsDirectory));
 
   const frontendOrigin = process.env.FRONTEND_ORIGIN;
   app.enableCors({

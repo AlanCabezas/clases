@@ -71,3 +71,50 @@ export interface PaginatedProducts {
   page: number;
   last_page: number;
 }
+
+export interface ClienteRecord {
+  id: number;
+  nombre: string;
+  dni: string | null;
+  email: string | null;
+  telefono: string | null;
+  direccion: string | null;
+}
+
+export interface CreateClientePayload {
+  nombre: string;
+  dni?: string | null;
+  email?: string | null;
+  telefono?: string | null;
+  direccion?: string | null;
+}
+
+export interface PedidoRecord {
+  id: number;
+  fecha: string;
+  estado: string;
+  total: number;
+  cliente: ClienteRecord;
+  clienteId: number;
+  productos: ProductRecord[];
+  productoIds: number[];
+  detalles?: PedidoDetailRecord[];
+}
+
+export interface PedidoDetailRecord {
+  id: number;
+  nombre: string;
+  cantidad: number;
+  precio: number;
+}
+
+export interface CreatePedidoPayload {
+  clienteId: number;
+  productoIds: number[];
+  estado?: string;
+}
+
+export interface CartItem {
+  producto: ProductRecord;
+  cantidad: number;
+}

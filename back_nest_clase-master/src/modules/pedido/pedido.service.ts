@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Cliente } from '../cliente/entities/cliente.entity';
@@ -21,11 +21,14 @@ export class PedidoService {
   async create(dto: CreatePedidoDto) {
     const cliente = await this.findClient(dto.clienteId);
     const productos = await this.findProducts(dto.productoIds);
+    const detalles = this.buildDetails(dto.productoIds, productos);
+    await this.reserveStock(detalles);
     const pedido = this.pedidoRepository.create({
       cliente,
       productos,
       estado: dto.estado ?? 'pendiente',
-      total: this.calculateTotal(productos),
+      total: this.calculateDetailsTotal(detalles),
+      detalles,
     });
     return this.pedidoRepository.save(pedido);
   }
@@ -33,6 +36,7 @@ export class PedidoService {
   findAll() {
     return this.pedidoRepository.find({
       relations: { cliente: true, productos: true },
+      order: { id: 'ASC' },
     });
   }
 
@@ -49,12 +53,24 @@ export class PedidoService {
 
   async update(id: number, dto: UpdatePedidoDto) {
     const pedido = await this.findOne(id);
+    if (pedido.detalles?.length) {
+      for (const detalle of pedido.detalles) {
+        const producto = await this.productoRepository.findOneBy({ id: detalle.id });
+        if (producto) {
+          producto.stock += detalle.cantidad;
+          await this.productoRepository.save(producto);
+        }
+      }
+    }
     if (dto.clienteId !== undefined) {
       pedido.cliente = await this.findClient(dto.clienteId);
     }
     if (dto.productoIds !== undefined) {
       pedido.productos = await this.findProducts(dto.productoIds);
-      pedido.total = this.calculateTotal(pedido.productos);
+      const detalles = this.buildDetails(dto.productoIds, pedido.productos);
+      await this.reserveStock(detalles);
+      pedido.detalles = detalles;
+      pedido.total = this.calculateDetailsTotal(detalles);
     }
     if (dto.estado !== undefined) {
       pedido.estado = dto.estado;
@@ -64,6 +80,13 @@ export class PedidoService {
 
   async remove(id: number) {
     const pedido = await this.findOne(id);
+    for (const detalle of pedido.detalles ?? []) {
+      const producto = await this.productoRepository.findOneBy({ id: detalle.id });
+      if (producto) {
+        producto.stock += detalle.cantidad;
+        await this.productoRepository.save(producto);
+      }
+    }
     await this.pedidoRepository.remove(pedido);
     return { id, deleted: true };
   }
@@ -84,7 +107,13 @@ export class PedidoService {
     if (productos.length !== uniqueIds.length) {
       throw new NotFoundException('Uno o más productos del pedido no existen.');
     }
-    return productos;
+    const quantities = new Map(
+      ids.map((id) => [id, ids.filter((value) => value === id).length]),
+    );
+    const repeated = productos.flatMap((producto) =>
+      Array.from({ length: quantities.get(producto.id) ?? 0 }, () => producto),
+    );
+    return repeated;
   }
 
   private calculateTotal(productos: Producto[]) {
@@ -93,5 +122,55 @@ export class PedidoService {
       0,
     );
     return Math.round(amount * 100) / 100;
+  }
+
+  private buildDetails(ids: number[], productos: Producto[]) {
+    const counts = new Map<number, number>();
+    for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+
+    return productos.map((producto) => ({
+      id: producto.id,
+      nombre: producto.nombre,
+      cantidad: counts.get(producto.id) ?? 0,
+      precio: producto.precio,
+    })).filter((detalle) => detalle.cantidad > 0);
+  }
+
+  private calculateDetailsTotal(
+    detalles: { cantidad: number; precio: number }[],
+  ) {
+    return Math.round(
+      detalles.reduce(
+        (total, detalle) => total + detalle.precio * detalle.cantidad,
+        0,
+      ) * 100,
+    ) / 100;
+  }
+
+  private async reserveStock(
+    detalles: { id: number; cantidad: number }[],
+  ) {
+    for (const detalle of detalles) {
+      const producto = await this.productoRepository.findOneBy({
+        id: detalle.id,
+      });
+      if (!producto) {
+        throw new NotFoundException(`No existe el producto ${detalle.id}.`);
+      }
+      if (producto.stock < detalle.cantidad) {
+        throw new BadRequestException(
+          `Stock insuficiente para ${producto.nombre}. Disponible: ${producto.stock}.`,
+        );
+      }
+    }
+    for (const detalle of detalles) {
+      const producto = await this.productoRepository.findOneBy({
+        id: detalle.id,
+      });
+      if (producto) {
+        producto.stock -= detalle.cantidad;
+        await this.productoRepository.save(producto);
+      }
+    }
   }
 }
